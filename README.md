@@ -1,68 +1,80 @@
+<div align="center">
+
+<img src="icons/icon128.png" alt="LLM Browser logo" width="120" height="120" />
+
 # LLM Browser
 
-**Il browser come strumento (tool) per un LLM qualsiasi.** Funziona come l'estensione
-browser di Claude, ma è più aperto: espone il browser via **MCP** e via **API HTTP**, così
-puoi collegarci non solo Claude, ma qualunque client o agente — Claude Desktop, Claude Code,
-Cursor, altri IDE compatibili MCP, oppure uno script custom o `curl`.
+**Turn a real browser into a tool any LLM can drive.**
 
-L'estensione non ragiona: fornisce azioni (naviga, leggi la pagina, clicca, scrivi,
-screenshot…). È l'LLM a decidere cosa fare e a usarla come tool.
+Like Claude's built-in browser extension — but open: the browser is exposed over **MCP** *and* a plain **HTTP API**, so you can connect it to Claude Desktop, Claude Code, Cursor, any MCP-compatible IDE, or your own agent or script.
 
-> ⚠️ **Dà a un LLM il controllo di un browser reale e loggato.** Leggi gli
-> [Avvisi di sicurezza](#avvisi-di-sicurezza) prima di usarlo.
+[![License: MIT](https://img.shields.io/badge/License-MIT-FFC700.svg)](LICENSE)
+![Chrome MV3](https://img.shields.io/badge/Chrome-MV3-FF6A00.svg)
+![Node.js ≥ 18](https://img.shields.io/badge/Node.js-%E2%89%A518-339933.svg)
+![MCP](https://img.shields.io/badge/MCP-stdio%20%2B%20HTTP-1a1a1a.svg)
+
+</div>
+
+---
+
+The extension does not reason: it provides actions (navigate, read the page, click, type,
+screenshot…). The LLM decides what to do and uses it as a tool.
+
+> ⚠️ **It gives an LLM control of a real, logged-in browser.** Read the
+> [Security warnings](#security-warnings) before using it.
 
 ```
-LLM / client            Bridge locale (Node)            Estensione Chrome        Pagina
+LLM / client            Local bridge (Node)             Chrome extension          Page
 ──────────────        ────────────────────────        ──────────────────       ──────
 Claude Desktop/Code ─┐
-Cursor / IDE MCP     ├─ MCP (stdio)  → mcp.mjs ─┐
-agente custom / curl ┘  HTTP  →  :8799  ────────┼─ bridge.js ── WebSocket :8787 ── background ── content → DOM
-                                                 └─ (stessa coda di comandi)
+Cursor / MCP IDE     ├─ MCP (stdio)  → mcp.mjs ─┐
+custom agent / curl  ┘  HTTP  →  :8799  ────────┼─ bridge.js ── WebSocket :8787 ── background ── content → DOM
+                                                 └─ (same command queue)
 ```
 
-- L'estensione fa da **client WebSocket** verso il bridge (non può fare da server).
-- Il **bridge** (`bridge/bridge.js`) tiene due porte: WebSocket `:8787` per l'estensione, HTTP `:8799` per gli agenti.
-- Il **server MCP** (`bridge/mcp.mjs`) espone i tool ai client MCP e li inoltra all'HTTP del bridge.
-- **Più browser** possono connettersi allo stesso bridge: vedi [Più browser sullo stesso bridge](#più-browser-sullo-stesso-bridge).
+- The extension acts as a **WebSocket client** to the bridge (it cannot be a server).
+- The **bridge** (`bridge/bridge.js`) holds two ports: WebSocket `:8787` for the extension, HTTP `:8799` for agents.
+- The **MCP server** (`bridge/mcp.mjs`) exposes the tools to MCP clients and forwards them to the bridge's HTTP API.
+- **Multiple browsers** can connect to the same bridge: see [Multiple browsers on one bridge](#multiple-browsers-on-one-bridge).
 
-## Requisiti
+## Requirements
 
-- **Google Chrome** (o un browser Chromium con il supporto estensioni MV3), versione ≥ 116.
-- **Node.js** ≥ 18 (per il bridge e il server MCP).
+- **Google Chrome** (or a Chromium browser with MV3 extension support), version ≥ 116.
+- **Node.js** ≥ 18 (for the bridge and the MCP server).
 
-## Installazione
+## Installation
 
-L'estensione e il bridge sono due pezzi separati: l'estensione **non** si installa da
-terminale, va caricata a mano in Chrome.
+The extension and the bridge are two separate pieces: the extension is **not** installed
+from a terminal — you load it into Chrome by hand.
 
-### 1) Caricare l'estensione in Chrome
+### 1) Load the extension into Chrome
 
-Il Manifest V3 non si installa via riga di comando: va caricato **non pacchettizzato**
-(in futuro, eventualmente, dal Chrome Web Store).
+Manifest V3 is not installed via the command line: load it **unpacked** (later, possibly,
+from the Chrome Web Store).
 
-1. Scarica/clona questo repository.
-2. Apri `chrome://extensions`.
-3. Attiva la **Modalità sviluppatore** (interruttore in alto a destra).
-4. **Carica estensione non pacchettizzata** → seleziona la cartella del progetto (quella che contiene `manifest.json`).
-5. Apri il pannello (icona dell'estensione) e, in ⚙ **Opzioni**, imposta la **porta** (default 8787), il **nome** di questo browser e il **livello di conferma**.
+1. Download/clone this repository.
+2. Open `chrome://extensions`.
+3. Enable **Developer mode** (top-right toggle).
+4. **Load unpacked** → select the project folder (the one containing `manifest.json`).
+5. Open the panel (extension icon) and, in ⚙ **Options**, set the **port** (default 8787), this browser's **name**, and the **confirmation level**.
 
-### 2) Avviare il bridge
+### 2) Start the bridge
 
 ```powershell
-cd <percorso>/llm-browser/bridge
+cd <path>/llm-browser/bridge
 npm install
 node bridge.js
 ```
 
-Nel pannello dell'estensione il pallino diventa **verde** (Connesso). Porte personalizzabili
-con le variabili d'ambiente `WS_PORT` e `HTTP_PORT`.
+The dot in the extension panel turns **green** (Connected). Ports are configurable via the
+`WS_PORT` and `HTTP_PORT` environment variables.
 
-### 3a) Collegarlo a un client MCP
+### 3a) Connect it to an MCP client
 
-**Claude Code** — un comando:
+**Claude Code** — one command:
 
 ```powershell
-claude mcp add llm-browser -- node <percorso>/llm-browser/bridge/mcp.mjs
+claude mcp add llm-browser -- node <path>/llm-browser/bridge/mcp.mjs
 ```
 
 **Claude Desktop** — in `claude_desktop_config.json`:
@@ -72,160 +84,158 @@ claude mcp add llm-browser -- node <percorso>/llm-browser/bridge/mcp.mjs
   "mcpServers": {
     "llm-browser": {
       "command": "node",
-      "args": ["<percorso>/llm-browser/bridge/mcp.mjs"],
+      "args": ["<path>/llm-browser/bridge/mcp.mjs"],
       "env": { "BRIDGE_URL": "http://127.0.0.1:8799" }
     }
   }
 }
 ```
 
-**Cursor / altri IDE MCP**: aggiungi un server con `command: node`, `args: [<percorso>/bridge/mcp.mjs]`.
+**Cursor / other MCP IDEs**: add a server with `command: node`, `args: [<path>/bridge/mcp.mjs]`.
 
-Dopo il riavvio del client vedrai i tool `browser_*`. Il bridge e l'estensione devono essere
-in esecuzione.
+After restarting the client you'll see the `browser_*` tools. The bridge and the extension
+must be running.
 
-### 3b) Usarlo da codice / curl (API HTTP)
+### 3b) Use it from code / curl (HTTP API)
 
 ```powershell
-# stato connessione
+# connection status
 curl http://127.0.0.1:8799/status
 
-# elenco tool
+# list tools
 curl http://127.0.0.1:8799/tools
 
-# leggere la pagina attiva
+# read the active page
 curl -X POST http://127.0.0.1:8799/call -H "Content-Type: application/json" -d '{"tool":"browser_snapshot"}'
 
-# navigare
+# navigate
 curl -X POST http://127.0.0.1:8799/call -H "Content-Type: application/json" -d '{"tool":"browser_navigate","args":{"url":"https://example.com"}}'
 
-# cliccare l'elemento 3 (dagli indici dello snapshot)
+# click element 3 (from the snapshot indices)
 curl -X POST http://127.0.0.1:8799/call -H "Content-Type: application/json" -d '{"tool":"browser_click","args":{"index":3}}'
 ```
 
-Risposta: `{"ok":true,"result":...}` oppure `{"ok":false,"error":"..."}`.
+Response: `{"ok":true,"result":...}` or `{"ok":false,"error":"..."}`.
 
-## Tool disponibili
+## Available tools
 
-| Tool | Argomenti | Cosa fa |
-|------|-----------|---------|
-| `browser_snapshot` | — | titolo, URL, elementi interattivi numerati |
-| `browser_screenshot` | — | come sopra + PNG con riquadri numerati |
-| `browser_navigate` | `url` | apre un URL |
-| `browser_click` | `index` | clicca l'elemento numerato |
-| `browser_type` | `index`, `text`, `submit?` | scrive (ed eventualmente invia) |
-| `browser_scroll` | `direction`, `amount?` | scorre la pagina |
-| `browser_go_back` | — | indietro |
-| `browser_get_text` | `goal?` | testo visibile della pagina |
-| `browser_eval` | `code` | esegue JS nella pagina (via protocollo debugger) |
-| `browser_wait` | `seconds` | attende (max 10s) |
-| `browser_list` | — | elenca i browser connessi (id, nome, scheda) |
-| `browser_use` | `browser` | sceglie il browser di default per i comandi (nome o id) |
+| Tool | Arguments | What it does |
+|------|-----------|--------------|
+| `browser_snapshot` | — | title, URL, numbered interactive elements |
+| `browser_screenshot` | — | the above + a PNG with numbered boxes |
+| `browser_navigate` | `url` | opens a URL |
+| `browser_click` | `index` | clicks the numbered element |
+| `browser_type` | `index`, `text`, `submit?` | types (and optionally submits) |
+| `browser_scroll` | `direction`, `amount?` | scrolls the page |
+| `browser_go_back` | — | goes back |
+| `browser_get_text` | `goal?` | visible text of the page |
+| `browser_eval` | `code` | runs JS in the page (via the debugger protocol) |
+| `browser_wait` | `seconds` | waits (max 10s) |
+| `browser_list` | — | lists connected browsers (id, name, tab) |
+| `browser_use` | `browser` | picks the default browser for commands (name or id) |
 
-**Flusso tipico per l'LLM:** `browser_snapshot` (o `browser_screenshot`) → ragiona →
-`browser_click` / `browser_type` con l'indice → di nuovo snapshot per verificare.
+**Typical loop for the LLM:** `browser_snapshot` (or `browser_screenshot`) → reason →
+`browser_click` / `browser_type` with the index → snapshot again to verify.
 
-## Conferme a tre livelli
+## Three-level confirmations
 
-Dalle Opzioni dell'estensione si sceglie quanto l'LLM può agire senza chiedere:
+From the extension's Options you choose how much the LLM can do without asking:
 
-- **Tutte** — ogni azione (click, scrittura, navigazione) chiede conferma nel pannello.
-- **Solo rischiose** (default) — passano senza conferma navigazione/click/scroll normali;
-  chiedono OK per acquisti, login, invii/submit e campi password — anche quando è l'LLM a comandare.
-- **Nessuna** — nessuna conferma (usalo solo se sai cosa stai facendo).
+- **All** — every action (click, type, navigation) asks for confirmation in the panel.
+- **Risky only** (default) — normal navigation/click/scroll pass without asking; purchases,
+  logins, submits and password fields ask for an OK — even when the LLM is driving.
+- **None** — no confirmation (use only if you know what you're doing).
 
-Le conferme compaiono nel pannello laterale: tienilo aperto quando lavori con le conferme attive.
+Confirmations appear in the side panel: keep it open when working with confirmations enabled.
 
-## Scheda dedicata
+## Dedicated tab
 
-L'agente apre e usa una **scheda propria** e non tocca quelle già aperte. La scheda è raccolta
-in un **gruppo giallo** con etichetta e ha un **bordo giallo** sulla pagina, così è sempre
-evidente quando è l'agente a pilotare il browser.
+The agent opens and uses its **own tab** and never touches the ones you already have open.
+That tab is collected into a **yellow tab group** with a label and shows a **yellow border**
+on the page, so it's always obvious when the agent is driving the browser.
 
-## Più browser sullo stesso bridge
+## Multiple browsers on one bridge
 
-Il bridge gestisce la **multiutenza**: più browser/profili Chrome possono connettersi allo
-stesso bridge locale contemporaneamente.
+The bridge handles **multi-tenancy**: several Chrome profiles/browsers can connect to the
+same local bridge at once.
 
-- Ogni browser ha un **nome parlante** (Opzioni → *Identità browser*).
-- Con `browser_list` vedi quelli connessi; con `browser_use` scegli quale pilotare (per nome o id),
-  oppure passi `"browser":"Nome"` nel corpo della chiamata HTTP.
-- Utile quando ogni Chrome è loggato con un profilo o un account diverso.
-- Più macchine: ognuna esegue il proprio bridge (localhost); il nome distingue i browser
-  sullo **stesso** bridge.
+- Each browser has a **friendly name** (Options → *Browser identity*).
+- `browser_list` shows the connected ones; `browser_use` picks which to drive (by name or id),
+  or pass `"browser":"Name"` in the HTTP call body.
+- Useful when each Chrome is logged into a different profile or account.
+- Multiple machines: each runs its own bridge (localhost); the name distinguishes browsers on
+  the **same** bridge.
 
-## Avvisi di sicurezza
+## Security warnings
 
-Leggi questa sezione prima di usare LLM Browser.
+Read this before using LLM Browser.
 
-- **Pieno controllo di un browser reale e loggato.** L'LLM può navigare, cliccare, scrivere nei
-  form ed **eseguire JavaScript** nella pagina (`browser_eval`, via protocollo debugger). In
-  pratica può fare tutto ciò che potresti fare tu nelle schede a cui ha accesso.
-- **Attenzione agli account sensibili.** Non usarlo su profili loggati su servizi critici
-  (banca, email principale, account di pagamento) a meno di averne davvero bisogno e di
-  supervisionare le azioni.
-- **Le conferme sono il tuo paracadute.** Tieni il livello su *Solo rischiose* (o *Tutte*) e
-  tieni aperto il pannello: acquisti, login e invii passano solo se dai l'OK.
-- **Gira solo in locale.** Bridge e API ascoltano esclusivamente su `127.0.0.1`: non sono
-  esposti in rete. Non reindirizzarli verso l'esterno.
-- **Tienilo spento quando non lo usi.** Chiudi il bridge (la finestra Node) quando hai finito,
-  così nessun client può pilotare il browser.
+- **Full control of a real, logged-in browser.** The LLM can navigate, click, fill forms and
+  **run JavaScript** in the page (`browser_eval`, via the debugger protocol). In practice it
+  can do anything you could do in the tabs it has access to.
+- **Mind sensitive accounts.** Don't use it on profiles logged into critical services (bank,
+  primary email, payment accounts) unless you really need to and you supervise the actions.
+- **Confirmations are your safety net.** Keep the level on *Risky only* (or *All*) and keep
+  the panel open: purchases, logins and submits pass only if you approve them.
+- **Local only.** The bridge and API listen exclusively on `127.0.0.1`: they are not exposed
+  to the network. Don't forward them outward.
+- **Turn it off when you're not using it.** Close the bridge (the Node window) when you're
+  done, so no client can drive the browser.
 
-## Note e limiti
+## Notes and limits
 
-- Niente pagine `chrome://` / Web Store. La prima azione su una scheda nuova dev'essere `browser_navigate`.
-- Gli **indici** valgono finché la pagina non cambia: dopo una navigazione, rifai lo snapshot.
+- No `chrome://` / Web Store pages. The first action on a new tab must be `browser_navigate`.
+- **Indices** are valid until the page changes: after a navigation, take a fresh snapshot.
 
-## Struttura
+## Project structure
 
 ```
 manifest.json
 src/
-  background.js   client WebSocket del bridge; esegue i tool + conferme
-  content.js      DOM, riquadri numerati, esecuzione azioni nella pagina
-  tools.js        regole di conferma (azioni rischiose)
-  sidepanel.*     pannello stato connessione + conferme
-  options.*       porta bridge + nome browser + livello conferme
+  background.js   WebSocket client of the bridge; runs the tools + confirmations
+  content.js      DOM, numbered boxes, running actions in the page
+  tools.js        confirmation rules (risky actions)
+  sidepanel.*     connection-status panel + confirmations
+  options.*       bridge port + browser name + confirmation level
 bridge/
-  bridge.js       WebSocket (estensione) + API HTTP (agenti)
-  mcp.mjs         server MCP (stdio) → HTTP del bridge
-  tools-schema.js schema condiviso dei tool
+  bridge.js       WebSocket (extension) + HTTP API (agents)
+  mcp.mjs         MCP server (stdio) → bridge HTTP
+  tools-schema.js shared tool schema
   package.json
 icons/
 ```
 
-## Licenza
+## License
 
 [MIT](LICENSE).
 
 ---
 
-## English (short version)
+## Italiano (versione breve)
 
-**LLM Browser** turns a real Chrome browser into a tool any LLM can drive. It works like
-Claude's built-in browser extension, but it's more open: the browser is exposed over **MCP**
-and a plain **HTTP API**, so you can connect it to Claude Desktop, Claude Code, Cursor, any
-MCP-compatible IDE, or your own agent/script — not just Claude.
+**LLM Browser** trasforma un browser reale in uno strumento (tool) che qualunque LLM può
+pilotare. Funziona come l'estensione browser di Claude, ma è più aperto: espone il browser via
+**MCP** e via **API HTTP**, così puoi collegarci Claude Desktop, Claude Code, Cursor, qualsiasi
+IDE compatibile MCP o un tuo agente/script — non solo Claude.
 
-- A Chrome MV3 extension acts as a **WebSocket client** to a local **bridge** (`bridge/bridge.js`).
-- The bridge exposes a **WebSocket** port (`:8787`) for the extension and an **HTTP API** (`:8799`) for agents.
-- `bridge/mcp.mjs` is an **MCP stdio server** that forwards tool calls to the bridge's HTTP API.
-- The bridge is **multi-browser**: several Chrome profiles can connect at once, each with a
-  friendly name; pick one with `browser_list` / `browser_use`.
-- Risky actions (purchases, logins, submits, password fields) ask for confirmation in the panel —
-  **three levels**: All / Risky only (default) / None.
+- Un'estensione Chrome MV3 fa da **client WebSocket** verso un **bridge** locale (`bridge/bridge.js`).
+- Il bridge espone una porta **WebSocket** (`:8787`) per l'estensione e un'**API HTTP** (`:8799`) per gli agenti.
+- `bridge/mcp.mjs` è un **server MCP stdio** che inoltra le chiamate all'API HTTP del bridge.
+- Il bridge è **multi-browser**: più Chrome/profili si connettono insieme, ognuno con un nome parlante; scegli quale pilotare con `browser_list` / `browser_use`.
+- Le azioni rischiose (acquisti, login, invii, campi password) chiedono conferma nel pannello —
+  **tre livelli**: Tutte / Solo rischiose (default) / Nessuna.
 
-**Quick start:** load the extension unpacked from `chrome://extensions` (Developer mode →
-*Load unpacked* → the project folder), then `cd bridge && npm install && node bridge.js`, and
-add the MCP server to your client, e.g.:
+**Avvio rapido:** carica l'estensione non pacchettizzata da `chrome://extensions` (Modalità
+sviluppatore → *Carica estensione non pacchettizzata* → la cartella del progetto), poi
+`cd bridge && npm install && node bridge.js`, e aggiungi il server MCP al client, es.:
 
 ```bash
-claude mcp add llm-browser -- node <path>/llm-browser/bridge/mcp.mjs
+claude mcp add llm-browser -- node <percorso>/llm-browser/bridge/mcp.mjs
 ```
 
-> ⚠️ **Security:** this gives an LLM full control of a logged-in browser (DOM actions and JS
-> `eval` via the debugger protocol). It listens only on `127.0.0.1`. Keep the bridge off when
-> you're not using it, avoid sensitive accounts, and keep confirmations on — they're your safety net.
+> ⚠️ **Sicurezza:** dà a un LLM il pieno controllo di un browser loggato (azioni sul DOM ed
+> `eval` JS via protocollo debugger). Ascolta solo su `127.0.0.1`. Tienilo spento quando non lo
+> usi, evita gli account sensibili e lascia attive le conferme — sono il tuo paracadute.
 
 ---
 Sviluppato da Giovanni Di Palma con l'ausilio di coding agent.
