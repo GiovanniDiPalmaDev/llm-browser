@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>Opzioni · LLM Browser</title>
+  <style>
+    body { font: 14px/1.6 system-ui, sans-serif; max-width: 600px; margin: 32px auto; padding: 0 20px; color: #1a1a1a; }
+    h1 { font-size: 20px; }
+    label { display: block; margin-top: 18px; font-weight: 600; }
+    .hint { font-weight: 400; color: #666; font-size: 12px; margin-top: 2px; }
+    input[type=number] { width: 160px; padding: 8px 10px; border: 1px solid #d6d3d1; border-radius: 8px; font: inherit; margin-top: 6px; }
+    .check { display: flex; align-items: center; gap: 8px; margin-top: 18px; font-weight: 600; }
+    button { margin-top: 24px; padding: 10px 18px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    #status { margin-left: 12px; color: #059669; }
+    fieldset { border: 1px solid #e5e5e8; border-radius: 10px; margin-top: 20px; }
+    legend { padding: 0 6px; font-weight: 600; }
+    code { background: #f0f0f3; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>⚙ Opzioni · LLM Browser</h1>
+
+  <fieldset>
+    <legend>Identità browser</legend>
+    <label>Nome parlante di questo browser
+      <input id="browserName" type="text" placeholder="es. Lavoro, Personale, Account 2" style="width:100%;padding:8px 10px;border:1px solid #d6d3d1;border-radius:8px;font:inherit;margin-top:6px;" />
+      <div class="hint">Serve a distinguere questo Chrome/profilo dagli altri connessi allo stesso bridge (così si indirizzano i comandi al browser giusto, es. quello loggato con un certo account).</div>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Connessione al bridge</legend>
+    <label>Porta WebSocket del bridge
+      <input id="bridgePort" type="number" min="1" max="65535" />
+      <div class="hint">Deve combaciare con <code>WS_PORT</code> del bridge (default 8787). Avvia il bridge con <code>node bridge.js</code>.</div>
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sicurezza</legend>
+    <label>Conferma delle azioni
+      <select id="confirmMode">
+        <option value="all">Tutte le azioni (click, scrittura, navigazione)</option>
+        <option value="risky">Solo azioni rischiose (consigliato)</option>
+        <option value="none">Nessuna conferma</option>
+      </select>
+      <div class="hint"><b>Solo rischiose</b>: passano senza conferma navigazione/click/scroll normali; chiedono OK nel pannello acquisti, login, invii/submit e campi password — anche se è l'LLM a comandare.</div>
+    </label>
+  </fieldset>
+
+  <div>
+    <button id="save">Salva</button>
+    <span id="status"></span>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LLM Browser</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span id="dot" class="dot off"></span> LLM Browser</div>
+    <div class="top-actions">
+      <button id="reconnectBtn" class="icon-btn" title="Riconnetti">⟳</button>
+      <button id="settingsBtn" class="icon-btn" title="Opzioni">⚙</button>
+    </div>
+  </header>
+
+  <div id="statusBar" class="statusbar">
+    <div id="connText">In attesa del bridge…</div>
+    <div id="tabText" class="tab"></div>
+  </div>
+
+  <main id="log" class="log">
+    <div class="empty">
+      L'estensione espone il browser come <b>strumento</b> per un LLM.<br />
+      Avvia il bridge (<code>node bridge.js</code>) e collega il tuo client MCP, oppure chiama l'API HTTP.<br />
+      Qui vedrai le azioni e potrai <b>confermare</b> quelle rischiose.
+    </div>
+  </main>
+
+  <div id="prompt" class="prompt hidden"></div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>

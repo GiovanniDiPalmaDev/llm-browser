@@ -1,0 +1,20 @@
+# Dipendenze
+node_modules/
+bridge/node_modules/
+
+# Log e cache
+*.log
+npm-debug.log*
+.npm/
+
+# File di sistema / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Variabili d'ambiente / segreti
+.env
+.env.*
+*.pem
+*.key

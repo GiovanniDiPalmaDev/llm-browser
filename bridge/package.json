@@ -1,0 +1,16 @@
+{
+  "name": "llm-browser-bridge",
+  "version": "0.2.0",
+  "description": "Bridge locale (WebSocket + HTTP API) e server MCP per l'estensione LLM Browser.",
+  "license": "MIT",
+  "author": "Giovanni Di Palma",
+  "scripts": {
+    "start": "node bridge.js",
+    "bridge": "node bridge.js",
+    "mcp": "node mcp.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "ws": "^8.18.0"
+  }
+}
