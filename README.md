@@ -233,6 +233,25 @@ sviluppatore → *Carica estensione non pacchettizzata* → la cartella del prog
 claude mcp add llm-browser -- node <percorso>/llm-browser/bridge/mcp.mjs
 ```
 
+**Avvio automatico (Windows, senza finestra, con riavvio):** `bridge/bridge-watchdog.vbs` avvia
+il bridge in finestra nascosta e lo **riavvia da solo** se Node si chiude o crasha (ciclo con
+pausa di 3s). Per farlo partire a ogni login, copialo nella cartella *Esecuzione automatica*:
+
+```
+shell:startup  →  C:\Users\<utente>\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup
+```
+
+(già fatto il 2026-12-08: copia `LLM Browser Bridge.vbs`). Per disattivarlo, elimina quel file
+dalla cartella Startup e chiudi `wscript.exe` + `node.exe`.
+
+> **Nota:** su questa macchina si lavora via RDP (sessione non-console). Un'**Attività
+> pianificata** classica fallisce l'avvio dei processi con `0xC0000142` (quirk del Task
+> Scheduler in sessione RDP), perciò si usa la cartella *Esecuzione automatica*, che gira nella
+> sessione di login corretta. Il watchdog copre anche il riavvio in caso di crash.
+
+Altri avvii: `avvia-bridge.bat` (manuale, finestra visibile con i log) e
+`avvia-bridge-nascosto.vbs` (manuale, nascosto, singola esecuzione, log in `bridge/bridge.log`).
+
 > ⚠️ **Sicurezza:** dà a un LLM il pieno controllo di un browser loggato (azioni sul DOM ed
 > `eval` JS via protocollo debugger). Ascolta solo su `127.0.0.1`. Tienilo spento quando non lo
 > usi, evita gli account sensibili e lascia attive le conferme — sono il tuo paracadute.
